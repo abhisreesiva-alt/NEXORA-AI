@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>RootCause-AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Incident investigation dashboard that generates simulated monitoring metrics, finds anomalies, and explains the most likely root cause with cited evidence. Pick a scenario such as database latency or high CPU and run an investigation. Looks like an SRE or observability dashboard. Also known as root cause analysis tool or AIOps demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: control bar on top, verdict banner, 5 metric charts in a responsive grid, evidence tabs below.
+   Palette: ink slate + signal orange for faults + teal for healthy lines. */
+:root{--bg:#EEF1EC;--panel:#FFFFFF;--panel2:#E4E9E2;--fg:#0F1B22;--mute:#4A5C64;--line:#CBD3CA;--sig:#C2561B;--sigbg:rgba(242,138,75,.2);--teal:#1E7F76;--ok:#2E7D4F;
+--sev-low:#8A6D00;--sev-med:#B4540A;--sev-high:#B3321B;--sev-crit:#8E1220;--sev-none:#2E7D4F;--ui:'IBM Plex Sans',system-ui,Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B22;--panel:#17262F;--panel2:#1F313B;--fg:#EEF1EC;--mute:#A9BAC0;--line:#2D424D;--sig:#F28A4B;--sigbg:rgba(242,138,75,.22);--teal:#4FB8AE;--ok:#6FCF97;--sev-low:#E8C547;--sev-med:#F28A4B;--sev-high:#F2674B;--sev-crit:#FF5A6E;--sev-none:#6FCF97;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1B22;--panel:#17262F;--panel2:#1F313B;--fg:#EEF1EC;--mute:#A9BAC0;--line:#2D424D;--sig:#F28A4B;--sigbg:rgba(242,138,75,.22);--teal:#4FB8AE;--ok:#6FCF97;--sev-low:#E8C547;--sev-med:#F28A4B;--sev-high:#F2674B;--sev-crit:#FF5A6E;--sev-none:#6FCF97;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.5;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-size:26px;margin:0;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+select,input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input[type=number]{width:96px}
+button{font:inherit;cursor:pointer}
+.run{background:var(--sig);color:#0F1B22;border:0;border-radius:8px;padding:10px 18px;font-weight:600}
+:root:not([data-theme="dark"]) .run{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .run{color:#0F1B22}}
+.run:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--sig);background:var(--sigbg)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
+.verdict h2{font-size:22px;line-height:1.25;margin:0 0 8px;font-weight:600;text-wrap:balance}
+.verdict p{margin:0;color:var(--mute);max-width:70ch}
+.meta{display:flex;gap:20px;align-items:center}
+.sev{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;padding:4px 10px;border-radius:6px;color:#fff;text-transform:uppercase}
+.s-none{background:var(--sev-none)}.s-low{background:var(--sev-low);color:#1b1500}.s-medium{background:var(--sev-med)}.s-high{background:var(--sev-high)}.s-critical{background:var(--sev-crit)}
+.conf{font-size:34px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.conf small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;font-weight:400;margin-top:4px}
+#out{display:flex;flex-direction:column;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px;min-width:0}
+.chart h3{font-size:13px;margin:0 0 4px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.chart h3 span{font-family:var(--mono);font-weight:400;color:var(--mute);font-size:12px}
+svg{width:100%;height:auto;display:block}
+.ln{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round}
+.win{fill:var(--sigbg)}
+.ax{stroke:var(--line);stroke-width:1}
+.tx{fill:var(--mute);font-family:var(--mono);font-size:10px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:10px 14px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--sig);font-weight:600}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.pane h3{margin:0 0 10px;font-size:16px}
+.pane ol,.pane ul{margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.t{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ev{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.ev b{font-family:var(--mono)}
+pre{margin:8px 0 0;padding:10px;background:var(--panel2);border-radius:8px;font-family:var(--mono);font-size:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.cited{color:var(--ok);font-size:12px;font-family:var(--mono)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px}
+.err{background:var(--panel);border:1px solid var(--sev-high);color:var(--fg);border-radius:10px;padding:10px 14px}
+@media (max-width:640px){.verdict{grid-template-columns:1fr}.meta{justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>RootCause-AI</h1>
+<p class="sub">Finds unusual behaviour in monitoring data and explains the most likely root cause. Simulated data, read-only.</p>
+</header>
+
+<form class="bar" id="form" autocomplete="off">
+<div class="f"><label for="scen">Scenario</label>
+<select id="scen">
+<option value="normal">normal</option><option value="high_cpu">high_cpu</option><option value="high_memory">high_memory</option>
+<option value="slow_api">slow_api</option><option value="database_latency" selected>database_latency</option><option value="application_errors">application_errors</option>
+</select></div>
+<div class="f"><label for="count">Data points</label><input id="count" type="number" min="20" max="500" value="60"></div>
+<div class="f"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="99999" value="42"></div>
+<button class="run" type="submit">Run investigation</button>
+</form>
+<div id="msg"></div>
+<div class="chips" id="hist" aria-label="Investigations this session"></div>
+<main id="out"></main>
+<p class="note">This web version runs the same pipeline logic as the Python project (generator, robust z-score detection, three agents, rule-based diagnosis) directly in your browser. The Python version adds IsolationForest, SQLite, FastAPI and optional Gemini wording.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var METRICS=["cpu_usage_pct","memory_usage_pct","api_response_time_ms","db_response_time_ms","http_error_count"];
+var LABEL={cpu_usage_pct:"CPU usage (%)",memory_usage_pct:"Memory usage (%)",api_response_time_ms:"API response time (ms)",db_response_time_ms:"DB response time (ms)",http_error_count:"HTTP errors (count)"};
+var BASE={cpu_usage_pct:[35,4],memory_usage_pct:[55,3],api_response_time_ms:[150,15],db_response_time_ms:[20,3],http_error_count:[0.4,0]};
+var SCEN={
+ normal:["app-server",{}],
+ high_cpu:["app-server",{cpu_usage_pct:["add",52],api_response_time_ms:["mult",2.2]}],
+ high_memory:["app-server",{memory_usage_pct:["ramp",40],api_response_time_ms:["mult",1.5]}],
+ slow_api:["api-gateway",{api_response_time_ms:["mult",6]}],
+ database_latency:["postgres-db",{db_response_time_ms:["mult",16],api_response_time_ms:["mult",2.6]}],
+ application_errors:["checkout-service",{http_error_count:["add",35],api_response_time_ms:["mult",1.6]}]
+};
+var FLOOR={cpu_usage_pct:2,memory_usage_pct:2,api_response_time_ms:10,db_response_time_ms:2,http_error_count:1};
+var Z=3.5,MINPTS=3,GAP=2,MINROWS=20;
+var BANDS=[[12,"critical"],[8,"high"],[5,"medium"],[0,"low"]];
+var RANK={low:1,medium:2,high:3,critical:4};
+var CAUSE={
+ cpu_usage_pct:["CPU saturation on {c} (runaway process or traffic surge)",["Identify the top CPU-consuming process or thread on {c}","Check for a recent deploy or traffic spike","Scale out or rate-limit while investigating"]],
+ memory_usage_pct:["Memory leak or exhaustion on {c}",["Take a heap or memory profile of {c}","Check for a recent release with unbounded caches or leaks","Restart the service as a temporary mitigation"]],
+ db_response_time_ms:["Database slowdown on {c} (slow queries, lock contention or connection-pool exhaustion)",["Review the slow-query log and active locks on {c}","Check connection-pool saturation","Look for a recent schema or index change, or a heavy batch job"]],
+ api_response_time_ms:["API latency degradation originating in {c}",["Trace slow requests to find the slow dependency","Check recent config or deploy changes on {c}","Verify upstream and downstream health"]],
+ http_error_count:["Application error surge in {c} (bad deploy or failing dependency)",["Inspect application logs for the dominant exception","Compare with the latest deployment time","Roll back the latest release if errors started right after it"]]
+};
+var UPSTREAM={cpu_usage_pct:1,memory_usage_pct:1,db_response_time_ms:1,http_error_count:1};
+
+/* ---------- seeded random ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mkRng(seed){var r=mulberry(seed*2654435761>>>0||1);return{
+ normal:function(m,s){var u=1-r(),v=r();return m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)},
+ poisson:function(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}}}
+
+/* ---------- generator ---------- */
+function generate(name,count,seed){
+ var cfg=SCEN[name],comp=cfg[0],fx=cfg[1],rng=mkRng(seed),fs=Math.floor(count*0.6),rows=[];
+ var start=Date.UTC(2026,11,20,7,0,0);
+ for(var i=0;i<count;i++){
+  var row={t:new Date(start+i*60000).toISOString().slice(0,19)+"Z",component:comp};
+  var inF=i>=fs&&Object.keys(fx).length>0,k=i-fs,span=Math.max(count-fs,1),ru=inF?Math.min(1,(k+1)/3):0;
+  METRICS.forEach(function(m){
+   var v=m==="http_error_count"?rng.poisson(BASE[m][0]):rng.normal(BASE[m][0],BASE[m][1]);
+   if(inF&&fx[m]){var e=fx[m];
+    if(e[0]==="add")v+=e[1]*ru;else if(e[0]==="mult")v=v*(1+(e[1]-1)*ru);else if(e[0]==="ramp")v+=e[1]*(k+1)/span}
+   if(m==="cpu_usage_pct"||m==="memory_usage_pct")v=Math.min(Math.max(v,0),100);
+   row[m]=m==="http_error_count"?Math.floor(Math.max(v,0)):Math.round(Math.max(v,0)*100)/100});
+  rows.push(row)}
+ return rows}
+
+/* ---------- detection ---------- */
+function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+function sevFor(z){for(var i=0;i<BANDS.length;i++)if(z>=BANDS[i][0])return BANDS[i][1];return"low"}
+function r2(x){return Math.round(x*100)/100}
+function detect(rows){
+ if(!rows||rows.length<MINROWS)return[];
+ var events=[],comp=rows[0].component;
+ METRICS.forEach(function(m){
+  var vals=rows.map(function(r){return r[m]}),med=median(vals);
+  var mad=median(vals.map(function(v){return Math.abs(v-med)}))*1.4826,sp=Math.max(mad,FLOOR[m]);
+  var zs=vals.map(function(v){return(v-med)/sp}),groups=[],cur=[];
+  zs.forEach(function(z,i){if(z>=Z){if(cur.length&&i-cur[cur.length-1]>GAP+1){groups.push(cur);cur=[]}cur.push(i)}});
+  if(cur.length)groups.push(cur);
+  groups.forEach(function(g){if(g.length<MINPTS)return;
+   var pz=Math.max.apply(null,g.map(function(i){return zs[i]})),pv=Math.max.apply(null,g.map(function(i){return vals[i]}));
+   events.push({metric:m,component:comp,start:rows[g[0]].t,end:rows[g[g.length-1]].t,start_idx:g[0],end_idx:g[g.length-1],n_points:g.length,
+    peak_value:r2(pv),baseline:r2(med),expected_range:[r2(med-Z*sp),r2(med+Z*sp)],peak_z:r2(pz),severity:sevFor(pz)})})});
+ events.sort(function(a,b){return a.start_idx-b.start_idx||b.peak_z-a.peak_z});
+ events.forEach(function(e,i){e.event_id="A"+(i+1)});
+ return events}
+
+/* ---------- agents ---------- */
+function signalAnalysis(events){
+ if(!events.length)return{primary:[],secondary:[],timeline:[],summary:"All monitored metrics are within their normal ranges."};
+ var ranked=events.slice().sort(function(a,b){return RANK[b.severity]-RANK[a.severity]||b.peak_z-a.peak_z||a.start_idx-b.start_idx});
+ var top=RANK[ranked[0].severity];
+ var primary=ranked.filter(function(e){return RANK[e.severity]>=Math.max(top-1,1)&&e.peak_z>=0.5*ranked[0].peak_z});
+ var secondary=ranked.filter(function(e){return primary.indexOf(e)<0});
+ var tl=events.map(function(e){return{time:e.start,id:e.event_id,text:LABEL[e.metric]+" began deviating (peak "+e.peak_value+" vs baseline "+e.baseline+")"}});
+ return{primary:primary,secondary:secondary,timeline:tl,summary:events.length+" anomaly event(s) on "+events[0].component+". Strongest signal: "+LABEL[ranked[0].metric]+" ("+ranked[0].severity+", peak "+ranked[0].peak_value+")."}}
+
+function collectEvidence(rows,sig){
+ var evs=sig.primary.concat(sig.secondary).sort(function(a,b){return a.start_idx-b.start_idx||b.peak_z-a.peak_z});
+ return evs.map(function(e,n){
+  var col=rows.map(function(r){return r[e.metric]}),pre=col.slice(0,e.start_idx),dur=col.slice(e.start_idx,e.end_idx+1);
+  var avg=function(a){return a.length?a.reduce(function(s,v){return s+v},0)/a.length:null};
+  var pm=pre.length?r2(avg(pre)):null,dm=r2(avg(dur)),sev=(e.severity==="high"||e.severity==="critical")?"ERROR":"WARN";
+  var log=function(i){return rows[i].t+" "+sev+" ["+e.component+"] "+e.metric+"="+rows[i][e.metric]+" (expected <= "+e.expected_range[1]+")"};
+  return{id:"E"+(n+1),metric:e.metric,event:e.event_id,why:LABEL[e.metric]+" averaged "+dm+" during the incident vs "+pm+" before it.",
+   excerpt:log(e.start_idx)+"\n"+log(e.end_idx),numbers:{baseline:e.baseline,before_mean:pm,during_mean:dm,peak:e.peak_value,ratio_vs_before:pm?r2(dm/pm):null,points:e.n_points}}})}
+
+function diagnose(sig,evid){
+ var all=sig.primary.concat(sig.secondary);
+ if(!all.length)return{cause:"No anomaly detected",metric:null,conf:1,sev:"none",summary:"Everything looks healthy; no incident to investigate.",cited:[],alts:[],symptoms:[],steps:["No action needed. Keep monitoring."]};
+ var evOf={};evid.forEach(function(e){evOf[e.event]=e.id});
+ var by={};all.forEach(function(e){if(!by[e.metric]||e.peak_z>by[e.metric].peak_z)by[e.metric]=e});
+ var ms=Object.keys(by),up=ms.filter(function(m){return UPSTREAM[m]}),cand=up.length?up:ms;
+ var scored=cand.slice().sort(function(a,b){return RANK[by[b].severity]-RANK[by[a].severity]||by[b].peak_z-by[a].peak_z||by[a].start_idx-by[b].start_idx});
+ var root=scored[0],ev=by[root],comp=ev.component,sym=ms.filter(function(m){return m!==root});
+ var total=cand.reduce(function(s,m){return s+by[m].peak_z},0),share=ev.peak_z/total;
+ var conf=Math.min(0.97,0.55+0.4*share+0.03*sym.length);
+ var restTotal=Math.max(total-ev.peak_z,1e-9);
+ var alts=scored.slice(1).map(function(m){return{h:CAUSE[m][0].replace("{c}",by[m].component),conf:Math.max(0.05,(1-conf)*by[m].peak_z/restTotal),ev:[evOf[by[m].event_id]]}});
+ var text=CAUSE[root][0].replace("{c}",comp);
+ var symTxt=(root!=="api_response_time_ms"&&by.api_response_time_ms)?" API latency rose as a downstream effect.":"";
+ return{cause:text,metric:root,conf:conf,sev:ev.severity,summary:text+". "+LABEL[root]+" peaked at "+ev.peak_value+" vs baseline "+ev.baseline+"."+symTxt,
+  cited:[evOf[ev.event_id]].concat(sym.map(function(m){return evOf[by[m].event_id]})),alts:alts,symptoms:sym,
+  steps:CAUSE[root][1].map(function(s){return s.replace("{c}",comp)})}}
+
+/* ---------- rendering ---------- */
+var out=document.getElementById("out"),msg=document.getElementById("msg"),hist=document.getElementById("hist");
+var runs=[],cur=null,tab="steps";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hhmm(t){return t.slice(11,16)}
+function chart(rows,m,events){
+ var W=560,H=190,L=44,R=10,T=10,B=26,vals=rows.map(function(r){return r[m]});
+ var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(hi===lo){hi=lo+1}
+ var pad=(hi-lo)*0.08;lo-=pad;hi+=pad;if(lo<0&&Math.min.apply(null,vals)>=0)lo=0;
+ var n=rows.length,x=function(i){return L+(W-L-R)*i/(n-1)},y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))};
+ var path=rows.map(function(r,i){return(i?"L":"M")+x(i).toFixed(1)+" "+y(r[m]).toFixed(1)}).join(" ");
+ var wins=events.filter(function(e){return e.metric===m}).map(function(e){return'<rect class="win" x="'+x(e.start_idx).toFixed(1)+'" y="'+T+'" width="'+Math.max(2,x(e.end_idx)-x(e.start_idx)).toFixed(1)+'" height="'+(H-T-B)+'"/>'}).join("");
+ var fmt=function(v){return v>=100?Math.round(v):(Math.round(v*10)/10)};
+ return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(LABEL[m])+' over time'+(wins?', with a shaded anomaly window':'')+'">'+
+ '<line class="ax" x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'"/><line class="ax" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'"/>'+wins+
+ '<path class="ln" d="'+path+'"/>'+
+ '<text class="tx" x="'+(L-6)+'" y="'+(T+8)+'" text-anchor="end">'+fmt(hi)+'</text><text class="tx" x="'+(L-6)+'" y="'+(H-B)+'" text-anchor="end">'+fmt(lo)+'</text>'+
+ '<text class="tx" x="'+L+'" y="'+(H-8)+'">'+hhmm(rows[0].t)+'</text><text class="tx" x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end">'+hhmm(rows[n-1].t)+'</text></svg>'}
+
+function paneHtml(r){
+ var d=r.diag;
+ if(tab==="steps"){
+  var tl=r.sig.timeline.length?'<ol>'+r.sig.timeline.map(function(t){return'<li><span class="t">'+hhmm(t.time)+' UTC · '+t.id+'</span><br>'+esc(t.text)+'</li>'}).join("")+'</ol>':'<p class="note">No anomalies, so there is no timeline.</p>';
+  return'<h3>What happened, in order</h3>'+tl+'<h3>Recommended next steps (suggestions only)</h3><ol>'+d.steps.map(function(s){return'<li>'+esc(s)+'</li>'}).join("")+'</ol>'}
+ if(tab==="evidence"){
+  if(!r.evid.length)return'<p class="note">No evidence needed. The system looks healthy.</p>';
+  return r.evid.map(function(e){return'<div class="ev"><b>'+e.id+'</b> · '+esc(LABEL[e.metric])+(d.cited.indexOf(e.id)>=0?' <span class="cited">cited in diagnosis</span>':'')+'<br>'+esc(e.why)+'<pre>'+esc(e.excerpt)+'</pre><span class="t">'+esc(JSON.stringify(e.numbers))+'</span></div>'}).join("")}
+ var a=d.alts.length?'<ul>'+d.alts.map(function(x){return'<li><b>'+esc(x.h)+'</b> · '+Math.round(x.conf*100)+'% (evidence '+x.ev.join(", ")+')</li>'}).join("")+'</ul>':'<p class="note">No competing hypotheses.</p>';
+ var s=d.symptoms.length?'<p class="note">Treated as symptoms (effects, not causes): '+d.symptoms.map(function(m){return esc(LABEL[m])}).join(", ")+'</p>':"";
+ return'<h3>Other hypotheses considered</h3>'+a+s}
+
+function render(){
+ hist.innerHTML=runs.map(function(r,i){return'<button type="button" class="chip" data-i="'+i+'" aria-pressed="'+(r===cur)+'">#'+(i+1)+' '+r.name+'</button>'}).join("");
+ if(!cur){out.innerHTML='<div class="empty">Choose a scenario and press <b>Run investigation</b>. Try <b>database_latency</b> to see it separate a cause from its symptom.</div>';return}
+ var r=cur,d=r.diag,sevCls="s-"+d.sev;
+ var charts=METRICS.map(function(m){var evs=r.events.filter(function(e){return e.metric===m});
+  return'<div class="chart"><h3>'+esc(LABEL[m])+(evs.length?'<span>'+evs[0].severity+'</span>':'<span>normal</span>')+'</h3>'+chart(r.rows,m,r.events)+'</div>'}).join("");
+ var tabs=[["steps","Timeline and steps"],["evidence","Evidence"],["alts","Alternatives"]].map(function(t){return'<button type="button" role="tab" class="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>'}).join("");
+ out.innerHTML='<section class="verdict"><div><h2>'+esc(d.cause)+'</h2><p>'+esc(d.summary)+'</p></div>'+
+  '<div class="meta"><div><span class="sev '+sevCls+'">'+(d.sev==="none"?"healthy":d.sev)+'</span></div><div class="conf">'+Math.round(d.conf*100)+'%<small>confidence</small></div></div></section>'+
+  '<div class="grid">'+charts+'</div><div class="tabs" role="tablist">'+tabs+'</div><div class="pane" role="tabpanel">'+paneHtml(r)+'</div>'}
+
+function run(e){
+ e.preventDefault();msg.innerHTML="";
+ var name=document.getElementById("scen").value,count=parseInt(document.getElementById("count").value,10),seed=parseInt(document.getElementById("seed").value,10);
+ if(!SCEN[name]||!(count>=20&&count<=500)||!(seed>=0&&seed<=99999)){msg.innerHTML='<div class="err">Data points must be 20 to 500 and the seed 0 to 99999.</div>';return}
+ var key=name+"|"+count+"|"+seed,ex=runs.filter(function(r){return r.key===key})[0];
+ if(ex){cur=ex;msg.innerHTML='<p class="note">Already analysed in this session, showing the saved result.</p>'}
+ else{var rows=generate(name,count,seed),events=detect(rows),sig=signalAnalysis(events),evid=collectEvidence(rows,sig),diag=diagnose(sig,evid);
+  cur={key:key,name:name,rows:rows,events:events,sig:sig,evid:evid,diag:diag};runs.push(cur)}
+ tab="steps";render()}
+document.getElementById("form").addEventListener("submit",run);
+document.addEventListener("click",function(e){
+ var c=e.target.closest(".chip");if(c){cur=runs[+c.dataset.i];tab="steps";render();return}
+ var t=e.target.closest(".tab");if(t){tab=t.dataset.tab;render()}});
+render();
+document.getElementById("form").dispatchEvent(new Event("submit",{cancelable:true}));
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "RootCause-AI",
+  "description": "Read-only multi-agent AI workflow that detects anomalies in live platform telemetry, investigates evidence through a strict read-only tool gateway, and diagnoses root causes with confidence scores and cited proof.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

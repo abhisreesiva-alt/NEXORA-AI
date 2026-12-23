@@ -1,0 +1,412 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Base tokens — Deep Space default */
+:root,
+:root[data-globe-theme="deep-space"] {
+  --bg: #04091a;
+  --bg-deep: #020512;
+  --bg-gradient:
+    radial-gradient(ellipse 72% 46% at 14% -6%, rgba(34, 211, 238, 0.2), transparent 60%),
+    radial-gradient(ellipse 64% 44% at 88% -2%, rgba(168, 85, 247, 0.22), transparent 58%),
+    radial-gradient(ellipse 56% 42% at 50% 48%, rgba(56, 189, 248, 0.1), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 50% 108%, rgba(99, 102, 241, 0.18), transparent 62%),
+    linear-gradient(180deg, #020512 0%, #06112d 48%, #03091a 100%);
+
+  --panel: rgba(9, 18, 42, 0.78);
+  --panel-solid: #0a1430;
+  --panel-alt: rgba(15, 29, 64, 0.72);
+  --surface-input: rgba(5, 11, 28, 0.9);
+  --card-grad: linear-gradient(155deg, rgba(13, 27, 62, 0.78) 0%, rgba(7, 15, 36, 0.84) 55%, rgba(14, 15, 42, 0.8) 100%);
+  --card-webgl-grad: linear-gradient(160deg, rgba(9, 20, 48, 0.94) 0%, rgba(5, 11, 28, 0.95) 60%, rgba(15, 14, 42, 0.94) 100%);
+  --header-bg: rgba(4, 10, 31, 0.86);
+
+  --fg: #f1f5ff;
+  --fg-soft: #cbd5f0;
+  --mute: #8297c2;
+
+  /* Soft neon borders */
+  --line: rgba(56, 189, 248, 0.24);
+  --line-strong: rgba(34, 211, 238, 0.6);
+  --line-purple: rgba(168, 85, 247, 0.44);
+  --line-soft: rgba(148, 179, 255, 0.12);
+
+  /* Brand highlights */
+  --cyan: #22d3ee;
+  --cyan-glow: rgba(34, 211, 238, 0.34);
+  --electric: #38bdf8;
+  --electric-glow: rgba(56, 189, 248, 0.28);
+  --indigo: #6366f1;
+  --purple: #a855f7;
+  --purple-glow: rgba(168, 85, 247, 0.3);
+
+  /* Dynamic globe-matched theme accents */
+  --accent-primary: #22d3ee;
+  --accent-secondary: #a855f7;
+  --accent-tertiary: #38bdf8;
+  --accent-glow: rgba(34, 211, 238, 0.28);
+  --accent-glow-2: rgba(168, 85, 247, 0.24);
+  --btn-grad: linear-gradient(110deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
+  --text-grad: linear-gradient(95deg, #67e8f9 0%, #38bdf8 48%, #c084fc 100%);
+  --energy-bg:
+    radial-gradient(ellipse 74% 56% at 50% 42%, rgba(34, 211, 238, 0.24), rgba(139, 92, 246, 0.18) 38%, transparent 74%),
+    radial-gradient(ellipse 64% 48% at 14% 16%, rgba(56, 189, 248, 0.22), transparent 60%),
+    radial-gradient(ellipse 64% 48% at 86% 20%, rgba(168, 85, 247, 0.24), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 50% 96%, rgba(99, 102, 241, 0.2), transparent 66%);
+
+  /* Legacy alias support */
+  --neon-yellow: #22d3ee;
+  --neon-yellow-hover: #67e8f9;
+  --neon-yellow-glow: rgba(34, 211, 238, 0.32);
+  --sig: #38bdf8;
+  --sig-hover: #7dd3fc;
+  --sig-bg: rgba(56, 189, 248, 0.14);
+  --teal: #22d3ee;
+
+  /* Semantic alert states */
+  --ok: #34d399;
+  --ok-bg: rgba(52, 211, 153, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+  --sev-none: #34d399;
+  --sev-low: #38bdf8;
+  --sev-med: #fbbf24;
+  --sev-high: #fb923c;
+  --sev-crit: #f43f5e;
+  --crit-bg: rgba(244, 63, 94, 0.14);
+
+  color-scheme: dark;
+}
+
+/* Contrast Unique Theme 2: CRIMSON ALERT (Crimson vs Deep Indigo-Cyan) */
+:root[data-globe-theme="crimson"] {
+  --bg: #12040b;
+  --bg-deep: #090208;
+  --bg-gradient:
+    radial-gradient(ellipse 76% 48% at 12% -4%, rgba(244, 63, 94, 0.28), transparent 60%),
+    radial-gradient(ellipse 68% 46% at 90% 4%, rgba(56, 189, 248, 0.18), transparent 58%),
+    radial-gradient(ellipse 58% 44% at 50% 46%, rgba(217, 70, 239, 0.14), transparent 64%),
+    radial-gradient(ellipse 64% 40% at 48% 108%, rgba(190, 18, 60, 0.24), transparent 62%),
+    linear-gradient(165deg, #0b030c 0%, #200716 44%, #090b1d 100%);
+  --card-grad: linear-gradient(155deg, rgba(38, 10, 26, 0.8) 0%, rgba(18, 8, 24, 0.86) 58%, rgba(10, 18, 40, 0.82) 100%);
+  --card-webgl-grad: linear-gradient(160deg, rgba(32, 8, 22, 0.94) 0%, rgba(14, 6, 20, 0.96) 58%, rgba(8, 16, 36, 0.94) 100%);
+  --header-bg: rgba(18, 5, 14, 0.88);
+  --panel-alt: rgba(44, 14, 30, 0.72);
+  --line: rgba(244, 63, 94, 0.28);
+  --line-strong: rgba(251, 113, 133, 0.68);
+  --line-purple: rgba(56, 189, 248, 0.36);
+  --accent-primary: #fb7185;
+  --accent-secondary: #38bdf8;
+  --accent-tertiary: #e879f9;
+  --accent-glow: rgba(244, 63, 94, 0.34);
+  --accent-glow-2: rgba(56, 189, 248, 0.24);
+  --btn-grad: linear-gradient(110deg, #e11d48 0%, #c026d3 55%, #3b82f6 100%);
+  --text-grad: linear-gradient(95deg, #fda4af 0%, #f43f5e 45%, #7dd3fc 100%);
+  --energy-bg:
+    radial-gradient(ellipse 74% 56% at 50% 42%, rgba(244, 63, 94, 0.32), rgba(217, 70, 239, 0.2) 38%, transparent 74%),
+    radial-gradient(ellipse 64% 48% at 14% 16%, rgba(251, 113, 133, 0.26), transparent 60%),
+    radial-gradient(ellipse 64% 48% at 86% 20%, rgba(56, 189, 248, 0.24), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 50% 96%, rgba(225, 29, 72, 0.24), transparent 66%);
+}
+
+/* Contrast Unique Theme 3: SOLAR FLARE (Burnished Amber-Gold vs Midnight Teal-Cyan) */
+:root[data-globe-theme="solar"] {
+  --bg: #110b04;
+  --bg-deep: #07060a;
+  --bg-gradient:
+    radial-gradient(ellipse 74% 48% at 14% -4%, rgba(251, 191, 36, 0.24), transparent 60%),
+    radial-gradient(ellipse 66% 46% at 88% 2%, rgba(34, 211, 238, 0.2), transparent 58%),
+    radial-gradient(ellipse 58% 42% at 52% 48%, rgba(249, 115, 22, 0.14), transparent 64%),
+    radial-gradient(ellipse 64% 42% at 48% 108%, rgba(14, 116, 144, 0.22), transparent 62%),
+    linear-gradient(165deg, #0d0904 0%, #1d1407 44%, #051420 100%);
+  --card-grad: linear-gradient(155deg, rgba(36, 26, 10, 0.8) 0%, rgba(16, 16, 20, 0.86) 56%, rgba(8, 26, 38, 0.82) 100%);
+  --card-webgl-grad: linear-gradient(160deg, rgba(30, 22, 8, 0.94) 0%, rgba(12, 14, 18, 0.96) 56%, rgba(6, 22, 34, 0.94) 100%);
+  --header-bg: rgba(16, 11, 5, 0.88);
+  --panel-alt: rgba(42, 30, 12, 0.72);
+  --line: rgba(251, 191, 36, 0.26);
+  --line-strong: rgba(251, 191, 36, 0.68);
+  --line-purple: rgba(34, 211, 238, 0.38);
+  --accent-primary: #fbbf24;
+  --accent-secondary: #22d3ee;
+  --accent-tertiary: #fb923c;
+  --accent-glow: rgba(251, 191, 36, 0.32);
+  --accent-glow-2: rgba(34, 211, 238, 0.24);
+  --btn-grad: linear-gradient(110deg, #f59e0b 0%, #ea580c 52%, #0891b2 100%);
+  --text-grad: linear-gradient(95deg, #fef08a 0%, #fbbf24 45%, #67e8f9 100%);
+  --energy-bg:
+    radial-gradient(ellipse 74% 56% at 50% 42%, rgba(251, 191, 36, 0.28), rgba(249, 115, 22, 0.18) 38%, transparent 74%),
+    radial-gradient(ellipse 64% 48% at 14% 16%, rgba(253, 224, 71, 0.22), transparent 60%),
+    radial-gradient(ellipse 64% 48% at 86% 20%, rgba(34, 211, 238, 0.24), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 50% 96%, rgba(249, 115, 22, 0.22), transparent 66%);
+}
+
+/* Contrast Unique Theme 4: EMERALD MATRIX (Bio-Emerald vs Deep Violet-Slate) */
+:root[data-globe-theme="emerald"] {
+  --bg: #031212;
+  --bg-deep: #020a0d;
+  --bg-gradient:
+    radial-gradient(ellipse 74% 48% at 14% -4%, rgba(52, 211, 153, 0.24), transparent 60%),
+    radial-gradient(ellipse 66% 46% at 88% 2%, rgba(129, 140, 248, 0.22), transparent 58%),
+    radial-gradient(ellipse 58% 42% at 50% 48%, rgba(45, 212, 191, 0.12), transparent 64%),
+    radial-gradient(ellipse 62% 40% at 50% 108%, rgba(79, 70, 229, 0.2), transparent 62%),
+    linear-gradient(165deg, #020d0e 0%, #052220 46%, #0b0d26 100%);
+  --card-grad: linear-gradient(155deg, rgba(7, 34, 34, 0.8) 0%, rgba(6, 20, 28, 0.86) 56%, rgba(18, 16, 44, 0.82) 100%);
+  --card-webgl-grad: linear-gradient(160deg, rgba(6, 28, 28, 0.94) 0%, rgba(5, 16, 24, 0.96) 58%, rgba(14, 14, 38, 0.94) 100%);
+  --header-bg: rgba(4, 19, 20, 0.88);
+  --panel-alt: rgba(10, 40, 38, 0.72);
+  --line: rgba(52, 211, 153, 0.26);
+  --line-strong: rgba(52, 211, 153, 0.66);
+  --line-purple: rgba(129, 140, 248, 0.42);
+  --accent-primary: #34d399;
+  --accent-secondary: #818cf8;
+  --accent-tertiary: #2dd4bf;
+  --accent-glow: rgba(52, 211, 153, 0.3);
+  --accent-glow-2: rgba(129, 140, 248, 0.24);
+  --btn-grad: linear-gradient(110deg, #10b981 0%, #0d9488 52%, #6366f1 100%);
+  --text-grad: linear-gradient(95deg, #6ee7b7 0%, #2dd4bf 48%, #a5b4fc 100%);
+  --energy-bg:
+    radial-gradient(ellipse 74% 56% at 50% 42%, rgba(52, 211, 153, 0.26), rgba(129, 140, 248, 0.2) 38%, transparent 74%),
+    radial-gradient(ellipse 64% 48% at 14% 16%, rgba(45, 212, 191, 0.24), transparent 60%),
+    radial-gradient(ellipse 64% 48% at 86% 20%, rgba(129, 140, 248, 0.26), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 50% 96%, rgba(16, 185, 129, 0.22), transparent 66%);
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    outline-color: var(--accent-primary);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth cross-fading full-viewport backdrop that shifts with the active globe theme */
+.globe-theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image: var(--bg-gradient);
+  transition: background-color 520ms ease;
+}
+
+.font-mono-data {
+  font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-card {
+  background: var(--card-grad);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 34px rgba(1, 5, 18, 0.68),
+    0 0 22px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+}
+
+/* Solid translucent variant strictly for panels sitting adjacent to/over WebGL canvas */
+.glass-card-webgl {
+  background: var(--card-webgl-grad);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    0 16px 50px rgba(1, 5, 18, 0.82),
+    0 0 32px var(--accent-glow),
+    0 0 28px var(--accent-glow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-card-hover {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 16px 40px rgba(1, 5, 18, 0.78),
+    0 0 28px var(--accent-glow),
+    0 0 18px var(--accent-glow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.nexora-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.nexora-gradient-btn {
+  background: var(--btn-grad);
+  color: #f8fbff;
+  box-shadow:
+    0 6px 22px var(--accent-glow),
+    0 0 18px var(--accent-glow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms ease,
+    box-shadow 260ms ease;
+}
+
+.nexora-gradient-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 28px var(--accent-glow),
+    0 0 26px var(--accent-glow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.nexora-gradient-text {
+  background: var(--text-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nexora-nav-indicator {
+  background: var(--text-grad);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-purple) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-blend-mode: soft-light;
+}
+
+@keyframes subtleGlow {
+  0%, 100% {
+    box-shadow:
+      0 10px 30px rgba(2, 6, 20, 0.72),
+      0 0 20px rgba(244, 63, 94, 0.26);
+  }
+  50% {
+    box-shadow:
+      0 10px 34px rgba(2, 6, 20, 0.78),
+      0 0 36px rgba(244, 63, 94, 0.46);
+  }
+}
+
+@keyframes starDrift {
+  0%, 100% { opacity: 0.38; }
+  50% { opacity: 0.74; }
+}
+
+.alert-glow-critical {
+  animation: subtleGlow 2.6s ease-in-out infinite;
+}
+
+.deep-space-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.52;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, var(--accent-primary), transparent 65%),
+    radial-gradient(1.5px 1.5px at 26% 64%, var(--accent-secondary), transparent 65%),
+    radial-gradient(1px 1px at 41% 22%, rgba(255, 255, 255, 0.7), transparent 65%),
+    radial-gradient(1.5px 1.5px at 62% 14%, var(--accent-tertiary), transparent 65%),
+    radial-gradient(1px 1px at 78% 42%, var(--accent-secondary), transparent 65%),
+    radial-gradient(1.5px 1.5px at 89% 76%, var(--accent-primary), transparent 65%),
+    radial-gradient(1px 1px at 19% 88%, rgba(255, 255, 255, 0.6), transparent 65%),
+    radial-gradient(1px 1px at 71% 83%, var(--accent-secondary), transparent 65%);
+  animation: starDrift 6s ease-in-out infinite;
+}
+
+/* Core-touch reactive ambient aurora matched to the active globe theme */
+.theme-energy-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: var(--energy-bg);
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.core-glow-active .theme-energy-overlay {
+  opacity: 1;
+}
+
+.glass-card,
+.glass-card-webgl,
+header {
+  transition:
+    border-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 420ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.core-glow-active .glass-card {
+  border-color: var(--line-strong);
+  box-shadow:
+    0 12px 38px rgba(1, 5, 18, 0.78),
+    0 0 32px var(--accent-glow),
+    0 0 22px var(--accent-glow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+body.core-glow-active .glass-card-webgl {
+  border-color: var(--accent-primary);
+  box-shadow:
+    0 16px 54px rgba(1, 5, 18, 0.88),
+    0 0 48px var(--accent-glow),
+    0 0 36px var(--accent-glow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+body.core-glow-active header {
+  border-bottom-color: var(--line-strong);
+  box-shadow:
+    0 4px 30px var(--accent-glow),
+    0 1px 18px var(--accent-glow-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
